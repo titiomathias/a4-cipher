@@ -35,6 +35,11 @@ def index():
     return render_template("index.html")
 
 
+@app.route("/about")
+def about():
+    return render_template("a4-cipher-docs.html")
+
+
 @app.route("/encode", methods=["POST"])
 @limiter.limit("30 per minute")
 def encode_route():

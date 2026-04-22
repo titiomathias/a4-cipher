@@ -1,22 +1,7 @@
-"""
-A4 Cipher — core encode / decode logic.
-
-Operand   : A = 4  |  AA = 44  |  AAA = 444  (digit concatenation)
-Operators : +  -  /  .  (multiply)  ^  (power, right-assoc)
-            !  (factorial, postfix)  ?  (triangular n*(n+1)//2, postfix)
-            √  (square root, prefix)  ()  (grouping)
-
-Delimiter : single space between tokens
-Alphabet  : case-insensitive (normalised to lowercase)
-Default   : abcdefghijklmnopqrstuvwxyz0123456789<space>  (positions 1–37)
-"""
-
 import math
 from typing import Optional
 
 # ── Token table ───────────────────────────────────────────────────────────────
-# Maps integer position 0–100 → A4 expression.
-# All expressions use exactly four occurrences of the letter A.
 
 TOKEN_TABLE: dict[int, str] = {
     0:   "AA-AA",
