@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A4 Cipher — Documentação</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,900;1,9..144,400&display=swap');
+
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1814;
+    --border: #2e2b25;
+    --accent: #c9a84c;
+    --accent-dim: #7a6430;
+    --text: #e8e2d6;
+    --text-muted: #7d7568;
+    --text-sub: #b3aa9d;
+    --code-bg: #141210;
+    --red: #c96060;
+    --green: #6aab7e;
+    --blue: #6a8fbe;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  /* Layout */
+  .layout { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+
+  /* Sidebar */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 2.5rem 1.5rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .logo {
+    font-family: 'Fraunces', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    margin-bottom: 0.25rem;
+  }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    margin-bottom: 2.5rem;
+  }
+
+  nav ul { list-style: none; }
+  nav li { margin-bottom: 0.1rem; }
+  nav a {
+    display: block;
+    color: var(--text-sub);
+    text-decoration: none;
+    font-size: 12px;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    border-left: 2px solid transparent;
+  }
+  nav a:hover, nav a.active {
+    background: rgba(201,168,76,0.08);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+  nav .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    padding: 1.5rem 0.75rem 0.5rem;
+  }
+
+  /* Main */
+  main {
+    padding: 4rem 5rem;
+    max-width: 900px;
+  }
+
+  /* Headings */
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--text);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    margin-bottom: 1rem;
+  }
+  h1 span { color: var(--accent); }
+
+  h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.8rem;
+    font-weight: 600;
+    color: var(--text);
+    margin: 3.5rem 0 1.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    letter-spacing: -0.02em;
+  }
+
+  h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin: 2rem 0 0.75rem;
+  }
+
+  h4 {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    margin: 1.5rem 0 0.5rem;
+  }
+
+  p { color: var(--text-sub); margin-bottom: 1rem; }
+  p strong { color: var(--text); font-weight: 500; }
+
+  .lead {
+    font-family: 'Fraunces', serif;
+    font-size: 1.1rem;
+    color: var(--text-sub);
+    font-style: italic;
+    margin-bottom: 2rem;
+    line-height: 1.6;
+  }
+
+  /* Divider */
+  hr { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+  /* Code */
+  code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 0.15em 0.45em;
+    border-radius: 3px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9em;
+  }
+
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    margin: 1.25rem 0;
+  }
+  pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.8;
+  }
+  pre code .kw  { color: var(--accent); }
+  pre code .op  { color: var(--blue); }
+  pre code .str { color: var(--green); }
+  pre code .cmt { color: var(--text-muted); font-style: italic; }
+  pre code .num { color: #e08060; }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1.25rem 0;
+    font-size: 13px;
+  }
+  th {
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 0.6rem 1rem;
+    border-bottom: 1px solid rgba(46,43,37,0.5);
+    color: var(--text-sub);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(201,168,76,0.03); }
+  td:first-child { color: var(--accent); font-weight: 500; }
+
+  /* Callouts */
+  .callout {
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    margin: 1.25rem 0;
+    font-size: 13px;
+    border-left: 3px solid;
+  }
+  .callout.info  { background: rgba(106,143,190,0.08); border-color: var(--blue); }
+  .callout.warn  { background: rgba(201,168,76,0.07); border-color: var(--accent); }
+  .callout.tip   { background: rgba(106,171,126,0.08); border-color: var(--green); }
+  .callout.error { background: rgba(201,96,96,0.08);  border-color: var(--red); }
+  .callout strong { display: block; margin-bottom: 0.3rem; }
+  .callout.info  strong { color: var(--blue); }
+  .callout.warn  strong { color: var(--accent); }
+  .callout.tip   strong { color: var(--green); }
+  .callout.error strong { color: var(--red); }
+  .callout p { margin: 0; color: var(--text-sub); }
+
+  /* Token table special */
+  .token-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 0.5rem;
+    margin: 1rem 0;
+  }
+  .token-item {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0.6rem 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .token-item .num { color: var(--accent); font-weight: 500; min-width: 28px; }
+  .token-item .expr { color: var(--text-sub); font-size: 12px; }
+
+  /* Steps */
+  .steps { counter-reset: step; margin: 1.25rem 0; }
+  .step {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.25rem;
+    align-items: flex-start;
+  }
+  .step-num {
+    counter-increment: step;
+    flex-shrink: 0;
+    width: 28px; height: 28px;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--accent-dim);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .step-body { flex: 1; }
+  .step-body p { margin: 0; }
+
+  /* Version badge */
+  .badge {
+    display: inline-block;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    font-size: 11px;
+    padding: 0.2em 0.7em;
+    border-radius: 99px;
+    letter-spacing: 0.05em;
+    margin-left: 0.5rem;
+    vertical-align: middle;
+  }
+
+  /* Suggestion cards */
+  .suggestions { display: grid; gap: 0.75rem; margin: 1.25rem 0; }
+  .sug-card {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+  }
+  .sug-card .sug-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+  .sug-tag {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 0.2em 0.6em;
+    border-radius: 3px;
+    font-weight: 500;
+  }
+  .sug-tag.fix    { background: rgba(201,96,96,0.15);  color: var(--red); }
+  .sug-tag.improv { background: rgba(201,168,76,0.12); color: var(--accent); }
+  .sug-tag.feat   { background: rgba(106,171,126,0.12); color: var(--green); }
+  .sug-card h4 { margin: 0; font-size: 13px; color: var(--text); text-transform: none; letter-spacing: 0; }
+  .sug-card p  { margin: 0; font-size: 13px; }
+
+  /* Scroll offset for anchors */
+  [id] { scroll-margin-top: 1.5rem; }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; }
+    aside { display: none; }
+    main { padding: 2rem 1.5rem; }
+    h1 { font-size: 2.2rem; }
+    .token-grid { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- ───── SIDEBAR ───── -->
+<aside>
+  <div class="logo">A4</div>
+  <div class="logo-sub">Cipher — v1.0</div>
+  <nav>
+    <div class="section-label">Visão Geral</div>
+    <ul>
+      <li><a href="#intro">Introdução</a></li>
+      <li><a href="#principio">Princípio Matemático</a></li>
+    </ul>
+    <div class="section-label">Especificação</div>
+    <ul>
+      <li><a href="#simbolos">Símbolos</a></li>
+      <li><a href="#alfabeto">Alfabeto</a></li>
+      <li><a href="#tokens">Tabela de Tokens</a></li>
+      <li><a href="#dicionario">Dicionário</a></li>
+    </ul>
+    <div class="section-label">Processo</div>
+    <ul>
+      <li><a href="#codificacao">Codificação</a></li>
+      <li><a href="#decodificacao">Decodificação</a></li>
+      <li><a href="#exemplos">Exemplos</a></li>
+    </ul>
+    <div class="section-label">Referência</div>
+    <ul>
+      <li><a href="#edge-cases">Edge Cases</a></li>
+      <li><a href="#sugestoes">Sugestões</a></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ───── MAIN ───── -->
+<main>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <h1><span>A4</span> Cipher</h1>
+    <p class="lead">Uma cifra de substituição baseada na curiosidade matemática de que qualquer inteiro de 0 a 100 pode ser expresso usando exatamente quatro algarismos 4.</p>
+
+    <p>A cifra <strong>A4</strong> converte uma mensagem de texto em uma sequência de expressões algébricas. Cada caractere da mensagem é mapeado para um número (via alfabeto) e esse número é representado por uma expressão com exatamente <strong>quatro tokens "A"</strong> — onde <code>A</code> simboliza o dígito <code>4</code>.</p>
+
+    <div class="callout info">
+      <strong>Contexto matemático</strong>
+      <p>O <em>Four Fours Problem</em> (problema dos quatro quatros) é um clássico puzzle matemático que demonstra que qualquer inteiro no intervalo [0, 100] pode ser obtido por operações aritméticas envolvendo exatamente quatro instâncias do número 4. A cifra A4 usa essa propriedade como base de codificação.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- PRINCÍPIO -->
+  <section id="principio">
+    <h2>Princípio Matemático</h2>
+    <p>O "quatro quatros" permite expressar qualquer inteiro de <strong>0 a 100</strong> com quatro instâncias do número <code>4</code> usando operações básicas. Alguns exemplos:</p>
+
+    <div class="token-grid">
+      <div class="token-item"><span class="num">0</span><span class="expr">4+4-4-4</span></div>
+      <div class="token-item"><span class="num">1</span><span class="expr">4/4+4-4</span></div>
+      <div class="token-item"><span class="num">2</span><span class="expr">4/4+4/4</span></div>
+      <div class="token-item"><span class="num">3</span><span class="expr">(4+4+4)/4</span></div>
+      <div class="token-item"><span class="num">4</span><span class="expr">4*4-4*4+4</span></div>
+      <div class="token-item"><span class="num">5</span><span class="expr">(4*4+4)/4</span></div>
+      <div class="token-item"><span class="num">10</span><span class="expr">(44-4)/4</span></div>
+      <div class="token-item"><span class="num">26</span><span class="expr">4!+4/4-...<em>(ext.)</em></span></div>
+    </div>
+
+    <p>Na cifra A4, o dígito <code>4</code> é substituído pelo símbolo <code>A</code>, tornando as expressões opacas para quem não conhece o alfabeto.</p>
+
+    <div class="callout tip">
+      <strong>Extensões implementadas — cobertura completa 0–100</strong>
+      <p>A especificação v1.0 incorpora <strong>concatenação</strong> (<code>AA</code> = 44), <strong>potenciação</strong> (<code>A^A</code>), <strong>número triangular</strong> (<code>A?</code> = 10) e <strong>fatorial</strong> (<code>A!</code> = 24), permitindo cobrir todos os inteiros de 0 a 100 com exatamente quatro <code>A</code> por token.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- SÍMBOLOS -->
+  <section id="simbolos">
+    <h2>Símbolos</h2>
+    <p>A cifra utiliza os seguintes tokens primitivos:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Símbolo</th>
+          <th>Operação</th>
+          <th>Exemplo</th>
+          <th>Notas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>A</code></td>
+          <td>Operando (representa 4)</td>
+          <td><code>A</code> = 4</td>
+          <td>Único operando da linguagem</td>
+        </tr>
+        <tr>
+          <td><code>+</code></td>
+          <td>Adição</td>
+          <td><code>A+A</code> = 8</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td><code>-</code></td>
+          <td>Subtração</td>
+          <td><code>A-A</code> = 0</td>
+          <td>Pode gerar negativos intermediários</td>
+        </tr>
+        <tr>
+          <td><code>/</code></td>
+          <td>Divisão</td>
+          <td><code>A/A</code> = 1</td>
+          <td>Sempre divisão real (não inteira)</td>
+        </tr>
+        <tr>
+          <td><code>.</code></td>
+          <td>Multiplicação</td>
+          <td><code>A.A</code> = 16</td>
+          <td>Ponto evita ambiguidade com concatenação</td>
+        </tr>
+        <tr>
+          <td><code>( )</code></td>
+          <td>Agrupamento / prioridade</td>
+          <td><code>(A+A).A</code> = 32</td>
+          <td>Segue precedência matemática padrão</td>
+        </tr>
+        <tr>
+          <td><code>!</code></td>
+          <td>Fatorial (unário pós-fixo)</td>
+          <td><code>A!</code> = 24</td>
+          <td>Aplicado ao operando imediatamente à esquerda</td>
+        </tr>
+        <tr>
+          <td><code>√</code></td>
+          <td>Raiz quadrada (unário pré-fixo)</td>
+          <td><code>√A</code> = 2</td>
+          <td>Aplicado ao operando imediatamente à direita</td>
+        </tr>
+        <tr>
+          <td><code>^</code></td>
+          <td>Potenciação (binário, assoc. direita)</td>
+          <td><code>A^A</code> = 256</td>
+          <td>Avaliado da direita para a esquerda: <code>A^A^A</code> = 4^(4^4)</td>
+        </tr>
+        <tr>
+          <td><code>?</code></td>
+          <td>Número triangular (unário pós-fixo)</td>
+          <td><code>A?</code> = 10</td>
+          <td>n? = 1+2+…+n; pode ser encadeado: <code>(A?)?</code> = 55</td>
+        </tr>
+        <tr>
+          <td><code>AA</code></td>
+          <td>Concatenação de dígitos (= 44)</td>
+          <td><code>AA</code> = 44</td>
+          <td>Dois ou mais <code>A</code> adjacentes formam um número; <code>AAA</code> = 444</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Precedência de Operadores</h3>
+    <p>A avaliação segue a seguinte ordem (do maior para o menor nível de prioridade):</p>
+    <table>
+      <thead>
+        <tr><th>Prioridade</th><th>Operador(es)</th><th>Tipo</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 (maior)</td><td><code>( )</code></td><td>Agrupamento</td></tr>
+        <tr><td>2</td><td><code>!</code> <code>?</code> <code>√</code></td><td>Unários — fatorial, triangular (pós-fixo) e raiz (pré-fixo)</td></tr>
+        <tr><td>3</td><td><code>^</code></td><td>Potenciação (associativa à direita)</td></tr>
+        <tr><td>4</td><td><code>.</code> <code>/</code></td><td>Multiplicação e divisão</td></tr>
+        <tr><td>5 (menor)</td><td><code>+</code> <code>-</code></td><td>Adição e subtração</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout info">
+      <strong>Nota sobre encadeamento de unários</strong>
+      <p>Operadores unários podem ser encadeados: <code>√A!</code> é avaliado de dentro para fora — primeiro <code>A! = 24</code>, depois <code>√24 ≈ 4.89</code>. Para resultados inteiros limpos, o encadeamento mais útil é <code>√(A!)</code> = <code>√24</code> ou <code>(√A)!</code> = <code>2! = 2</code>.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ALFABETO -->
+  <section id="alfabeto">
+    <h2>Alfabeto</h2>
+    <p>O alfabeto define o mapeamento entre <strong>caractere → posição (1-indexed)</strong>. Pode conter de 1 a 100 caracteres únicos.</p>
+
+    <h3>Alfabeto Padrão</h3>
+    <p>Se nenhum alfabeto for fornecido, utiliza-se:</p>
+    <pre><code><span class="cmt"># 37 caracteres — posições 1 a 37 (espaço na posição 37)</span>
+<span class="str">abcdefghijklmnopqrstuvwxyz0123456789 </span></code></pre>
+
+    <table>
+      <thead>
+        <tr><th>Caractere</th><th>Posição</th><th>Caractere</th><th>Posição</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>a</td><td>1</td><td>n</td><td>14</td></tr>
+        <tr><td>b</td><td>2</td><td>o</td><td>15</td></tr>
+        <tr><td>c</td><td>3</td><td>...</td><td>...</td></tr>
+        <tr><td>...</td><td>...</td><td>z</td><td>26</td></tr>
+        <tr><td>j</td><td>10</td><td>0</td><td>27</td></tr>
+        <tr><td>k</td><td>11</td><td>1</td><td>28</td></tr>
+        <tr><td>...</td><td>...</td><td>...</td><td>...</td></tr>
+        <tr><td>m</td><td>13</td><td>9</td><td>36</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Regras do Alfabeto</h3>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><p><strong>Case sensitivity:</strong> A especificação deve definir se o alfabeto é case-sensitive. Recomendado: case-insensitive por padrão (converter tudo para minúsculas antes de processar).</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><p><strong>Unicidade:</strong> Cada caractere deve aparecer uma única vez. Duplicatas na definição do alfabeto devem gerar erro ou serem ignoradas (manter a primeira ocorrência).</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><p><strong>Tamanho máximo:</strong> Máximo de 100 caracteres (limite imposto pela cobertura dos tokens de 1 a 100).</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body"><p><strong>Caracteres fora do alfabeto:</strong> São <strong>ignorados silenciosamente</strong> — não geram erro, não produzem saída.</p></div>
+      </div>
+    </div>
+
+    <h3>Chave da Cifra</h3>
+    <p>A ordem do alfabeto é a <strong>chave secreta</strong> da cifra. Dois interlocutores com alfabetos diferentes não conseguem se comunicar. Um alfabeto embaralhado aumenta a segurança.</p>
+
+    <pre><code><span class="cmt"># Alfabeto padrão (fraco — a=1, b=2...)</span>
+<span class="str">abcdefghijklmnopqrstuvwxyz0123456789</span>
+
+<span class="cmt"># Alfabeto com chave (mais seguro)</span>
+<span class="str">qwertyuiopasdfghjklzxcvbnm9876543210</span></code></pre>
+  </section>
+
+  <hr>
+
+  <!-- TOKENS -->
+  <section id="tokens">
+    <h2>Tabela de Tokens</h2>
+    <p>A tabela de tokens é um dicionário pré-computado que mapeia cada inteiro de <strong>0 a 100</strong> para uma expressão em A4 válida. Esta tabela é <strong>estática</strong> — definida na especificação e compartilhada por todos os usuários da cifra.</p>
+
+    <div class="callout tip">
+      <strong>Dica de implementação</strong>
+      <p>A tabela de tokens não precisa ser única — um mesmo número pode ter múltiplas representações válidas em A4. Recomenda-se escolher a expressão mais curta para cada valor, para minimizar o tamanho da mensagem codificada.</p>
+    </div>
+
+    <h3>Exemplos de Tokens</h3>
+    <table>
+      <thead>
+        <tr><th>Valor</th><th>Expressão A4</th><th>Verificação</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0</td><td><code>A+A-A-A</code></td><td>4+4-4-4 = 0 ✓</td></tr>
+        <tr><td>1</td><td><code>A/A+A-A</code></td><td>4/4+4-4 = 1 ✓</td></tr>
+        <tr><td>2</td><td><code>A/A+A/A</code></td><td>4/4+4/4 = 2 ✓</td></tr>
+        <tr><td>3</td><td><code>(A+A+A)/A</code></td><td>(4+4+4)/4 = 3 ✓</td></tr>
+        <tr><td>4</td><td><code>A.(A-A)+A</code></td><td>4×(4-4)+4 = 4 ✓</td></tr>
+        <tr><td>5</td><td><code>(A.A+A)/A</code></td><td>(4×4+4)/4 = 5 ✓</td></tr>
+        <tr><td>6</td><td><code>(A+A)/A+A</code></td><td>(4+4)/4+4 = 6 ✓</td></tr>
+        <tr><td>7</td><td><code>A+A+A/A</code></td><td>4+4-4/4 = 7 ✓</td></tr>
+        <tr><td>8</td><td><code>A.A-A-A</code></td><td>4×4-4-4 = 8 ✓</td></tr>
+        <tr><td>24</td><td><code>A!</code> <em>(ext.)</em></td><td>4! = 24 ✓ — requer apenas 1 A; complementar com 3 A restantes</td></tr>
+        <tr><td>28</td><td><code>A!+A+A+A</code></td><td>24+4+4-4 = 28 ✓</td></tr>
+        <tr><td>100</td><td><code>A!.A+A.A</code></td><td>24×4+4×4 = 96+16 = ... — requer tabela completa</td></tr>
+      </tbody>
+    </table>
+
+    <div class="callout warn">
+      <strong>A tabela completa precisa ser definida</strong>
+      <p>A especificação deve incluir a tabela completa e verificada para os 101 valores (0 a 100). Cada entrada deve ser validada matematicamente antes de ser incorporada. Isso é parte essencial da especificação formal.</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- DICIONÁRIO -->
+  <section id="dicionario">
+    <h2>Dicionário de Codificação</h2>
+    <p>O dicionário é construído em tempo de execução combinando o <strong>alfabeto</strong> com a <strong>tabela de tokens</strong>:</p>
+
+    <pre><code><span class="cmt"># Pseudocódigo — construção do dicionário</span>
+<span class="kw">function</span> buildDictionary(alphabet, tokenTable):
+    dict = {}
+    <span class="kw">for</span> i, char <span class="kw">in</span> enumerate(alphabet, start=<span class="num">1</span>):
+        dict[char] = tokenTable[i]   <span class="cmt"># char → expressão A4</span>
+    <span class="kw">return</span> dict</code></pre>
+
+    <h3>Exemplo de Dicionário (alfabeto padrão)</h3>
+    <table>
+      <thead>
+        <tr><th>Char</th><th>Posição</th><th>Expressão A4</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>a</td><td>1</td><td><code>A/A+A-A</code></td></tr>
+        <tr><td>b</td><td>2</td><td><code>A/A+A/A</code></td></tr>
+        <tr><td>c</td><td>3</td><td><code>(A+A+A)/A</code></td></tr>
+        <tr><td>...</td><td>...</td><td>...</td></tr>
+        <tr><td>z</td><td>26</td><td><code>...</code></td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- CODIFICAÇÃO -->
+  <section id="codificacao">
+    <h2>Processo de Codificação</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><p><strong>Normalização:</strong> Converter a mensagem para lowercase (se case-insensitive). Remover ou ignorar caracteres não pertencentes ao alfabeto.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><p><strong>Construção do dicionário:</strong> A partir do alfabeto fornecido e da tabela de tokens pré-definida, gerar o mapeamento <code>char → expressão</code>.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><p><strong>Substituição:</strong> Para cada caractere da mensagem normalizada, substituir pelo token correspondente no dicionário.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body"><p><strong>Separação:</strong> Os tokens são separados por um <strong>delimitador</strong> (espaço, por padrão) para permitir decodificação inequívoca.</p></div>
+      </div>
+    </div>
+
+    <pre><code><span class="cmt"># Pseudocódigo — codificação</span>
+<span class="kw">function</span> encode(message, alphabet, tokenTable):
+    dict    = buildDictionary(alphabet, tokenTable)
+    tokens  = []
+    <span class="kw">for</span> char <span class="kw">in</span> normalize(message):
+        <span class="kw">if</span> char <span class="kw">in</span> dict:
+            tokens.append(dict[char])
+        <span class="cmt"># else: ignora silenciosamente</span>
+    <span class="kw">return</span> <span class="str">" "</span>.join(tokens)</code></pre>
+  </section>
+
+  <hr>
+
+  <!-- DECODIFICAÇÃO -->
+  <section id="decodificacao">
+    <h2>Processo de Decodificação</h2>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body"><p><strong>Split:</strong> Separar a mensagem codificada pelos delimitadores para obter lista de tokens.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body"><p><strong>Avaliação:</strong> Para cada token, avaliar a expressão algébrica (substituindo <code>A</code> por <code>4</code>) para obter o valor numérico.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body"><p><strong>Lookup inverso:</strong> Usar o dicionário invertido (<code>posição → char</code>) para converter cada número no caractere do alfabeto.</p></div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body"><p><strong>Reconstrução:</strong> Concatenar os caracteres para obter a mensagem original.</p></div>
+      </div>
+    </div>
+
+    <pre><code><span class="cmt"># Pseudocódigo — decodificação</span>
+<span class="kw">function</span> decode(ciphertext, alphabet, tokenTable):
+    reverseDict = invertDictionary(alphabet)   <span class="cmt"># posição → char</span>
+    tokens      = ciphertext.split(<span class="str">" "</span>)
+    chars       = []
+    <span class="kw">for</span> token <span class="kw">in</span> tokens:
+        value = evaluate(token)                <span class="cmt"># A=4, avaliar expressão</span>
+        <span class="kw">if</span> value <span class="kw">in</span> reverseDict:
+            chars.append(reverseDict[value])
+    <span class="kw">return</span> <span class="str">""</span>.join(chars)</code></pre>
+  </section>
+
+  <hr>
+
+  <!-- EXEMPLOS -->
+  <section id="exemplos">
+    <h2>Exemplos</h2>
+
+    <h3>Exemplo 1 — Mensagem simples</h3>
+    <pre><code><span class="kw">Alfabeto:</span>  <span class="str">abcdefghijklmnopqrstuvwxyz</span>
+<span class="kw">Mensagem:</span>  <span class="str">"ab"</span>
+
+<span class="cmt"># Mapeamento</span>
+<span class="str">a</span> → posição <span class="num">1</span> → <span class="op">A/A+A-A</span>    <span class="cmt"># 4/4+4-4 = 1</span>
+<span class="str">b</span> → posição <span class="num">2</span> → <span class="op">A/A+A/A</span>    <span class="cmt"># 4/4+4/4 = 2</span>
+
+<span class="kw">Cifrado:</span>   <span class="op">A/A+A-A A/A+A/A</span></code></pre>
+
+    <h3>Exemplo 2 — Mensagem com caractere ignorado</h3>
+    <pre><code><span class="kw">Alfabeto:</span>  <span class="str">abcdefghijklmnopqrstuvwxyz</span>
+<span class="kw">Mensagem:</span>  <span class="str">"a b"</span>   <span class="cmt"># espaço não está no alfabeto</span>
+
+<span class="str">a</span> → posição <span class="num">1</span> → <span class="op">A/A+A-A</span>
+<span class="str"> </span> → <span class="cmt">ignorado</span>
+<span class="str">b</span> → posição <span class="num">2</span> → <span class="op">A/A+A/A</span>
+
+<span class="kw">Cifrado:</span>   <span class="op">A/A+A-A A/A+A/A</span>   <span class="cmt"># idêntico a "ab" — inclua espaço no alfabeto para preservar</span></code></pre>
+
+    <div class="callout info">
+      <strong>Separador de tokens: espaço</strong>
+      <p>O caractere <strong>espaço</strong> (<code>" "</code>) é o delimitador oficial entre tokens. Como as expressões A4 não contêm espaços internamente, o split por espaço na decodificação é sempre inequívoco. Se quiser que espaços da mensagem original também sejam codificados, inclua <code>" "</code> no alfabeto.</p>
+    </div>
+
+    <h3>Exemplo 3 — Alfabeto personalizado (chave diferente)</h3>
+    <pre><code><span class="kw">Alfabeto:</span>  <span class="str">zyxwvutsrqponmlkjihgfedcba</span>   <span class="cmt"># invertido</span>
+<span class="kw">Mensagem:</span>  <span class="str">"ab"</span>
+
+<span class="str">a</span> → posição <span class="num">26</span> → <span class="op">[token para 26]</span>
+<span class="str">b</span> → posição <span class="num">25</span> → <span class="op">[token para 25]</span>
+
+<span class="kw">Cifrado:</span>   <span class="cmt"># completamente diferente do exemplo 1</span></code></pre>
+  </section>
+
+  <hr>
+
+  <!-- EDGE CASES -->
+  <section id="edge-cases">
+    <h2>Edge Cases</h2>
+
+    <table>
+      <thead>
+        <tr><th>Caso</th><th>Comportamento Esperado</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Caractere fora do alfabeto</td>
+          <td>Ignorar silenciosamente, não adicionar ao output</td>
+        </tr>
+        <tr>
+          <td>Mensagem vazia</td>
+          <td>Retornar string vazia</td>
+        </tr>
+        <tr>
+          <td>Alfabeto com 1 caractere</td>
+          <td>Válido — mapeia apenas aquele caractere para posição 1</td>
+        </tr>
+        <tr>
+          <td>Alfabeto com mais de 100 caracteres</td>
+          <td>Erro — excede o limite de tokens disponíveis</td>
+        </tr>
+        <tr>
+          <td>Caractere duplicado no alfabeto</td>
+          <td>Manter primeira ocorrência; ignorar duplicatas</td>
+        </tr>
+        <tr>
+          <td>Ciphertext com token inválido</td>
+          <td>Erro de decodificação — token não pertence à tabela</td>
+        </tr>
+        <tr>
+          <td>Divisão por zero em token</td>
+          <td>Token inválido — não deve constar na tabela</td>
+        </tr>
+        <tr>
+          <td>Case sensitivity</td>
+          <td>Normalizar para lowercase antes de processar (recomendado)</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <hr>
+
+  <!-- SUGESTÕES -->
+  <section id="sugestoes">
+    <h2>Decisões de Design</h2>
+    <p>Decisões já incorporadas à especificação e itens ainda em aberto.</p>
+
+    <div class="suggestions">
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Multiplicação com <code>.</code></h4>
+        </div>
+        <p>O operador <code>.</code> (ponto) representa multiplicação. Elimina a ambiguidade com concatenação de dígitos — <code>AA</code> como texto não é uma expressão válida na cifra.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Delimitador oficial: espaço</h4>
+        </div>
+        <p>O espaço (<code>" "</code>) é o separador canônico entre tokens. Como expressões A4 não contêm espaços internamente, o split na decodificação é sempre inequívoco.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Operadores <code>!</code> e <code>√</code> adicionados</h4>
+        </div>
+        <p>Fatorial (<code>A! = 24</code>) e raiz quadrada (<code>√A = 2</code>) estão agora no conjunto de operadores oficiais, permitindo cobrir todos os valores de 0 a 100 com expressões compactas de exatamente quatro <code>A</code>.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Token para posição 0 definido formalmente</h4>
+        </div>
+        <p>O range da tabela de tokens cobre <strong>0–100</strong>. O valor 0 existe na tabela (<code>AA-AA</code>) mas nunca é alcançado via posição de caractere, pois os alfabetos começam em 1. Sua presença serve a usos futuros como valor sentinela ou flag de erro.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Espaço incluído no alfabeto padrão (posição 37)</h4>
+        </div>
+        <p>O caractere <code>" "</code> ocupa a posição 37 do alfabeto padrão. Assim <code>"hello world"</code> e <code>"helloworld"</code> produzem ciphertexts distintos e a separação de palavras é preservada.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag tip" style="background:rgba(106,171,126,0.15);color:var(--green)">✓ Resolvido</span>
+          <h4>Operadores <code>^</code>, <code>?</code> e <code>AA</code> adicionados</h4>
+        </div>
+        <p>Potenciação (<code>A^A</code> = 256), número triangular (<code>A?</code> = 10) e concatenação de dígitos (<code>AA</code> = 44) foram incorporados ao conjunto oficial de operadores. Com eles, a tabela de tokens cobre integralmente os inteiros 0–100 com exatamente quatro <code>A</code> por expressão.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag feat">Feature</span>
+          <h4>Múltiplas representações por número</h4>
+        </div>
+        <p>Cada número pode ter várias expressões A4 válidas. Uma implementação mais segura poderia selecionar aleatoriamente entre elas a cada codificação, tornando o mesmo texto claro em ciphertexts diferentes — dificultando análise de padrões.</p>
+      </div>
+
+      <div class="sug-card">
+        <div class="sug-header">
+          <span class="sug-tag feat">Feature</span>
+          <h4>Modo verboso vs. compacto</h4>
+        </div>
+        <p>Um modo "compacto" priorizaria tokens mais curtos (menor ciphertext); um modo "verboso" usaria expressões mais longas com mais operadores, aumentando a ofuscação. Ambos decodificam para a mesma mensagem.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <hr>
+  <p style="color: var(--text-muted); font-size: 12px; padding-bottom: 1rem;">A4 Cipher — Especificação v1.0 · Operadores: + - / . ^ ! ? √ AA ( )</p>
+  <p style="color: var(--text-muted); font-size: 12px; padding-bottom: 3rem;">Autoria: <strong style="color: var(--text-sub);">AltDel</strong></p>
+
+</main>
+</div>
+</body>
+</html>
